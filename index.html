@@ -3,10 +3,1168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=html%E6%95%99%E6%9D%90/index.html">
-  <title>《信息系统分析与设计》数字教材</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <title>ClassFlow · 课堂互动演示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --surface: #fff;
+      --canvas: #f5f7fb;
+      --brand: #4f46e5;
+      --brand-dark: #3730a3;
+      --good: #15803d;
+      --warn: #a16207;
+      --bad: #b91c1c;
+      --shadow: 0 12px 32px rgb(23 36 59 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer;
+      color: #fff; background: var(--brand); font-weight: 650;
+      transition: background .15s, transform .15s;
+    }
+    button:hover { background: var(--brand-dark); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button.secondary { color: var(--ink); background: #eef2ff; }
+    button.secondary:hover { background: #e0e7ff; }
+    button.ghost { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+    button.danger { background: #b91c1c; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; color: var(--ink); background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 9px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px #4f46e51a; }
+    textarea { min-height: 120px; resize: vertical; }
+    label { display: block; font-size: .88rem; font-weight: 650; margin-bottom: 6px; }
+    small, .muted { color: var(--muted); }
+    .topbar {
+      position: sticky; top: 0; z-index: 3; background: rgb(255 255 255 / 92%);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    .topbar-inner, main { width: min(1200px, calc(100% - 32px)); margin: auto; }
+    .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+      color: white; background: linear-gradient(135deg, #6366f1, #0ea5e9); font-weight: 800;
+    }
+    .brand strong { display: block; letter-spacing: -.02em; }
+    .brand small { display: block; margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    main { padding: 26px 0 56px; }
+    .hero {
+      padding: 24px; border-radius: 18px; color: white;
+      background: linear-gradient(120deg, #312e81, #4f46e5 58%, #0284c7);
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 7px; font-size: clamp(1.45rem, 3vw, 2rem); }
+    .hero p { max-width: 760px; margin: 0; color: #e0e7ff; line-height: 1.6; }
+    .demo-badge { display: inline-flex; gap: 7px; align-items: center; margin-top: 15px; padding: 6px 10px; border-radius: 99px; background: #ffffff20; font-size: .82rem; }
+    .dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #4ade80; }
+    .notice {
+      margin: 17px 0; padding: 13px 15px; border: 1px solid #facc15; border-radius: 12px;
+      color: #713f12; background: #fefce8; line-height: 1.55;
+    }
+    .notice strong { color: #713f12; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 16px; }
+    .card { grid-column: span 6; min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
+    .card.wide { grid-column: span 12; }
+    .card.third { grid-column: span 4; }
+    .card h2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1.1rem; }
+    .card h3 { margin: 0 0 10px; font-size: .98rem; }
+    .subcopy { margin: -7px 0 14px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .row > .grow { flex: 1; min-width: 180px; }
+    .stack { display: grid; gap: 12px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 5px 9px; color: #334155; background: #f1f5f9; font-size: .78rem; white-space: nowrap; }
+    .pill.good { color: #166534; background: #dcfce7; }
+    .pill.warn { color: #854d0e; background: #fef3c7; }
+    .pill.bad { color: #991b1b; background: #fee2e2; }
+    .status-line { min-height: 24px; margin-top: 8px; color: var(--muted); font-size: .88rem; }
+    .status-line.good { color: var(--good); }
+    .status-line.bad { color: var(--bad); }
+    .status-line.warn { color: var(--warn); }
+    .table-wrap { max-height: 330px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { position: sticky; top: 0; color: #475569; background: #f8fafc; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .error-list { margin-top: 12px; }
+    .error-list:empty { display: none; }
+    .error-item { padding: 8px 10px; margin: 6px 0; border-left: 3px solid #ef4444; border-radius: 5px; background: #fef2f2; font-size: .84rem; }
+    .error-item strong { color: #991b1b; }
+    .warning-item { padding: 8px 10px; margin: 6px 0; border-left: 3px solid #f59e0b; border-radius: 5px; background: #fffbeb; color: #854d0e; font-size: .84rem; }
+    .warning-item strong { color: #713f12; }
+    .archive-preview {
+      max-height: 260px; overflow: auto; margin: 10px 0 0; padding: 12px;
+      border: 1px solid var(--line); border-radius: 10px; color: #e2e8f0;
+      background: #0f172a; font: .78rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .radio-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .radio-row label { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 500; }
+    .radio-row input { width: auto; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .metric { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fafbff; }
+    .metric strong { display: block; margin-top: 4px; font-size: 1.25rem; }
+    .bar-row { display: grid; grid-template-columns: 78px 1fr 44px; align-items: center; gap: 9px; margin: 10px 0; font-size: .87rem; }
+    .bar { height: 10px; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+    .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6366f1, #06b6d4); }
+    .danmaku-box { height: 220px; overflow-y: auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+    .message { margin: 0 0 8px; padding: 9px 11px; border-radius: 10px; background: white; box-shadow: 0 1px 3px #0f172a10; overflow-wrap: anywhere; }
+    .message .meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; color: var(--muted); font-size: .75rem; }
+    .empty { padding: 22px 10px; color: var(--muted); text-align: center; }
+    .divider { height: 1px; margin: 16px 0; background: var(--line); }
+    .footer-note { margin-top: 17px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    code { padding: 2px 5px; border-radius: 5px; color: #3730a3; background: #eef2ff; }
+    @media (max-width: 840px) {
+      .card, .card.third { grid-column: span 12; }
+      .topbar-inner { align-items: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner { flex-direction: column; }
+      .split { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .card { padding: 16px; }
+      .row button { flex: 1; }
+    }
+  </style>
 </head>
 <body>
-  <p>正在打开数字教材；如果没有自动跳转，请<a href="html%E6%95%99%E6%9D%90/index.html">点击这里</a>。</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">CF</div>
+        <div><strong>ClassFlow</strong><small>课堂互动系统 · 本地演示版</small></div>
+      </div>
+      <div class="top-actions">
+        <span class="pill good"><span class="dot"></span>离线演示 · 不连接生产云</span>
+        <button id="resetDemo" class="ghost" type="button">重置演示数据</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>让课堂互动更即时、更可信</h1>
+      <p>本页面用于课堂现场演示名单强校验、教师会话流程、考勤保存与审计、弹幕可靠性以及答题统计。默认全部在当前浏览器本地运行。</p>
+      <span class="demo-badge"><span class="dot"></span>LOCAL MOCK · 数据保存在此浏览器</span>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>安全边界提示：</strong>本页面是离线演示，不会调用线上数据库、生产API或GitHub。教师登录为浏览器内一次性授权码/短期演示会话模拟，不是真正身份认证；生产环境必须由服务端验证OIDC会话和课程角色。不要在此输入真实令牌或学生敏感数据。
+    </div>
+
+    <div class="grid">
+      <section class="card third" id="authSection">
+        <h2>教师登录与鉴权 <span id="authBadge" class="pill warn">未登录</span></h2>
+        <p class="subcopy">生成一次性本地演示码并兑换短期会话。不会使用或验证历史明文口令。</p>
+        <div class="stack">
+          <div class="row">
+            <button id="makeCode" type="button">生成本地授权码</button>
+            <button id="logout" class="secondary" type="button" disabled>退出会话</button>
+          </div>
+          <div>
+            <label for="authCode">本地授权码</label>
+            <div class="row">
+              <input id="authCode" class="grow" autocomplete="off" placeholder="点击生成后输入授权码">
+              <button id="redeemCode" type="button">验证并登录</button>
+            </div>
+          </div>
+          <div id="authStatus" class="status-line" aria-live="polite">尚未建立本地演示会话。</div>
+          <small>会话只保存在当前标签页的 sessionStorage，30分钟后过期。此模拟不能代替服务端鉴权。</small>
+        </div>
+      </section>
+
+      <section class="card third" id="rosterSection">
+        <h2>名单导入与强校验 <span id="rosterCount" class="pill">0名学生</span></h2>
+        <p class="subcopy">支持粘贴CSV或选择CSV文件。列名：学号、姓名、专业、班级。学号要求8—12位数字。</p>
+        <div class="stack">
+          <div>
+            <label for="rosterFile">选择CSV文件（UTF-8）</label>
+            <input id="rosterFile" type="file" accept=".csv,text/csv">
+          </div>
+          <div>
+            <label for="rosterPaste">或粘贴CSV内容</label>
+            <textarea id="rosterPaste" placeholder="学号,姓名,专业,班级&#10;20260001,示例学生,计算机,一班"></textarea>
+          </div>
+          <div class="row">
+            <button id="validateRoster" type="button">校验并导入有效行</button>
+            <button id="clearRosterInput" class="secondary" type="button">清空输入</button>
+          </div>
+          <div id="rosterStatus" class="status-line" aria-live="polite"></div>
+          <div id="rosterErrors" class="error-list" aria-live="polite"></div>
+          <div id="rosterWarnings" class="error-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card third" id="exportSection">
+        <h2>导出与归档状态 <span id="archiveBadge" class="pill">本地</span></h2>
+        <p class="subcopy">导出当前浏览器中的演示数据。归档文件不会上传到GitHub或云服务。</p>
+        <div class="stack">
+          <button id="exportBundle" type="button">下载本地演示归档 JSON</button>
+          <button id="previewRepositoryArchive" class="secondary" type="button">生成仓库入仓归档预览</button>
+          <button id="downloadRepositoryArchive" class="secondary" type="button" disabled>下载仓库结构 JSON</button>
+          <button id="exportAttendance" class="secondary" type="button">导出考勤 CSV</button>
+          <button id="exportQuiz" class="secondary" type="button">导出答题统计 CSV</button>
+          <div id="archiveStatus" class="status-line" aria-live="polite">尚未导出。</div>
+          <small>生产环境由 <code>github-backup-worker.js</code> 在服务端授权后提交到仓库。离线演示仅生成预览/本地下载，不连接GitHub、不写生产云。</small>
+          <pre id="repositoryArchivePreview" class="archive-preview" hidden aria-label="仓库入仓归档JSON预览"></pre>
+        </div>
+      </section>
+
+      <section class="card wide" id="attendanceSection">
+        <h2>考勤标记与持久化 <span id="attendanceSaveBadge" class="pill">未保存</span></h2>
+        <p class="subcopy">演示使用浏览器 localStorage 保存；刷新后从本机读取。生产方案应由API写云数据库并在服务端审计。</p>
+        <div class="row" style="margin-bottom:12px">
+          <div class="grow">
+            <label for="attendanceDate">考勤日期</label>
+            <input id="attendanceDate" type="date">
+          </div>
+          <button id="saveAttendance" type="button">保存到本地演示存储</button>
+          <button id="reloadAttendance" class="secondary" type="button">重新读取</button>
+        </div>
+        <div id="attendanceTable" class="table-wrap"></div>
+        <div id="attendanceStatus" class="status-line" aria-live="polite"></div>
+        <h3 style="margin-top:16px">本地审计日志</h3>
+        <div id="auditTable" class="table-wrap"></div>
+      </section>
+
+      <section class="card" id="danmakuSection">
+        <h2>课堂弹幕互动 <span id="wsBadge" class="pill warn">本地模拟</span></h2>
+        <p class="subcopy">默认模拟弹幕，不连接服务。可选尝试连接本机WebSocket；仅允许localhost地址，连接失败会提示并自动回到模拟模式。</p>
+        <div class="split">
+          <div>
+            <label for="wsUrl">本机WebSocket地址</label>
+            <input id="wsUrl" value="ws://localhost:3001" spellcheck="false">
+          </div>
+          <div class="row" style="align-self:end">
+            <button id="connectWs" class="secondary" type="button">尝试连接本机WS</button>
+            <button id="disconnectWs" class="ghost" type="button">断开</button>
+          </div>
+        </div>
+        <div id="wsStatus" class="status-line warn" aria-live="polite">本地模拟模式：消息不会离开浏览器。</div>
+        <div id="danmakuFeed" class="danmaku-box" aria-live="polite"></div>
+        <div class="row" style="margin-top:10px">
+          <input id="danmakuInput" class="grow" maxlength="160" placeholder="输入课堂弹幕…" aria-label="弹幕内容">
+          <button id="sendDanmaku" type="button">发送</button>
+        </div>
+        <div id="danmakuSendStatus" class="status-line" aria-live="polite"></div>
+        <div class="footer-note">若本机WS不可用，页面模拟重连提示并继续本地演示。模拟模式下不会假称消息已经写入云端。</div>
+      </section>
+
+      <section class="card" id="quizSection">
+        <h2>答题与统计 <span class="pill">本地样例</span></h2>
+        <p class="subcopy">选择已导入学生学号。同一学号对此题仅允许提交一次；统计仅计入首次有效提交。统计面板仅在本地教师演示会话建立后展示。</p>
+        <div class="stack">
+          <div>
+            <label for="quizStudentNo">学生学号</label>
+            <select id="quizStudentNo">
+              <option value="">请先导入名单</option>
+            </select>
+          </div>
+          <div>
+            <h3>样例题：HTTP安全访问通常使用哪种协议？</h3>
+            <div class="radio-row">
+              <label><input type="radio" name="quizAnswer" value="A"> A. FTP</label>
+              <label><input type="radio" name="quizAnswer" value="B"> B. HTTPS</label>
+              <label><input type="radio" name="quizAnswer" value="C"> C. Telnet</label>
+            </div>
+          </div>
+          <div class="row">
+            <button id="submitAnswer" type="button">提交本地答案</button>
+            <button id="clearAnswers" class="secondary" type="button">清空演示答题</button>
+          </div>
+          <div id="answerStatus" class="status-line" aria-live="polite"></div>
+          <div id="quizStats"></div>
+        </div>
+        <div class="footer-note">这是静态演示题，正确选项会存在页面脚本中。真实考试不得把答案或评分逻辑放在学生可下载的前端代码中；应迁移到服务端。</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    // 离线演示数据的存储键。此页没有生产API地址、生产令牌或云数据库写入逻辑。
+    const KEYS = {
+      roster: "classflow.demo.roster.v1",
+      attendance: "classflow.demo.attendance.v1",
+      audit: "classflow.demo.audit.v1",
+      danmaku: "classflow.demo.danmaku.v1",
+      answers: "classflow.demo.answers.v1",
+      session: "classflow.demo.session.v1"
+    };
+    const STATUS_OPTIONS = ["出勤", "迟到", "缺勤", "请假"];
+    const INITIAL_ROSTER = [
+      { studentNo: "20260001", name: "林同学", major: "计算机科学", className: "一班" },
+      { studentNo: "20260002", name: "陈同学", major: "软件工程", className: "一班" },
+      { studentNo: "20260003", name: "周同学", major: "人工智能", className: "二班" }
+    ];
+    const $ = (selector) => document.querySelector(selector);
+    const safeRead = (key, fallback) => {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : JSON.parse(value);
+      } catch {
+        return fallback;
+      }
+    };
+    const safeWrite = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+    const nowText = () => new Date().toLocaleString("zh-CN", { hour12: false });
+    const escapeHtml = (value) => {
+      const span = document.createElement("span");
+      span.textContent = String(value ?? "");
+      return span.innerHTML;
+    };
+
+    let roster = safeRead(KEYS.roster, INITIAL_ROSTER);
+    let attendance = safeRead(KEYS.attendance, {});
+    let auditLogs = safeRead(KEYS.audit, []);
+    let danmakuMessages = safeRead(KEYS.danmaku, []);
+    // Drop answers from an older demo schema that has no student identity.
+    let answers = safeRead(KEYS.answers, []).filter((answer) => answer?.studentNo);
+    safeWrite(KEYS.answers, answers);
+    let currentSession = null;
+    let oneTimeCode = null;
+    let oneTimeCodeExpires = 0;
+    let socket = null;
+    let reconnectTimer = null;
+    let reconnectAttempt = 0;
+    let usingLocalMock = true;
+    const receivedMessageIds = new Set();
+    const QUIZ_ID = "http-security-protocol";
+
+    function showStatus(selector, text, kind = "") {
+      const el = $(selector);
+      el.textContent = text;
+      el.className = `status-line${kind ? ` ${kind}` : ""}`;
+    }
+
+    function loadSession() {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(KEYS.session) || "null");
+        if (stored && stored.expiresAt > Date.now() && stored.role === "teacher") {
+          currentSession = stored;
+        } else {
+          sessionStorage.removeItem(KEYS.session);
+        }
+      } catch {
+        sessionStorage.removeItem(KEYS.session);
+      }
+      renderAuth();
+    }
+
+    function renderAuth() {
+      const active = Boolean(currentSession && currentSession.expiresAt > Date.now());
+      $("#authBadge").textContent = active ? "本地教师会话" : "未登录";
+      $("#authBadge").className = `pill ${active ? "good" : "warn"}`;
+      $("#logout").disabled = !active;
+      $("#makeCode").disabled = active;
+      $("#redeemCode").disabled = active;
+      if (active) {
+        const minutes = Math.max(0, Math.ceil((currentSession.expiresAt - Date.now()) / 60000));
+        showStatus("#authStatus", `本地演示会话有效，约${minutes}分钟后过期；不代表真实身份认证。`, "good");
+      } else {
+        showStatus("#authStatus", "尚未建立本地演示会话。");
+      }
+      renderQuizStats();
+    }
+
+    $("#makeCode").addEventListener("click", () => {
+      const bytes = new Uint8Array(12);
+      crypto.getRandomValues(bytes);
+      oneTimeCode = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      oneTimeCodeExpires = Date.now() + 2 * 60 * 1000;
+      $("#authCode").value = oneTimeCode;
+      $("#authCode").placeholder = "点击生成后输入授权码";
+      showStatus("#authStatus", "已在输入框生成2分钟有效的一次性本地演示码，请点击“验证并登录”。", "warn");
+    });
+
+    $("#redeemCode").addEventListener("click", () => {
+      const entered = $("#authCode").value.trim();
+      if (!oneTimeCode || Date.now() > oneTimeCodeExpires || entered !== oneTimeCode) {
+        showStatus("#authStatus", "授权码无效、已过期或尚未生成。", "bad");
+        return;
+      }
+      oneTimeCode = null;
+      oneTimeCodeExpires = 0;
+      $("#authCode").value = "";
+      currentSession = {
+        token: `demo.${crypto.randomUUID()}`,
+        role: "teacher",
+        issuedAt: Date.now(),
+        expiresAt: Date.now() + 30 * 60 * 1000
+      };
+      sessionStorage.setItem(KEYS.session, JSON.stringify(currentSession));
+      renderAuth();
+    });
+
+    $("#logout").addEventListener("click", () => {
+      currentSession = null;
+      sessionStorage.removeItem(KEYS.session);
+      renderAuth();
+      showStatus("#authStatus", "本地演示会话已清除。", "good");
+    });
+
+    function parseCsv(text) {
+      // 小型CSV解析器：支持双引号、逗号和CRLF，不执行公式或外链。
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') {
+            cell += '"';
+            i += 1;
+          } else if (char === '"') {
+            quoted = false;
+          } else {
+            cell += char;
+          }
+        } else if (char === '"' && cell.length === 0) {
+          quoted = true;
+        } else if (char === ",") {
+          row.push(cell);
+          cell = "";
+        } else if (char === "\n" || char === "\r") {
+          if (char === "\r" && text[i + 1] === "\n") i += 1;
+          row.push(cell);
+          if (row.some((value) => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+      if (quoted) throw new Error("CSV中存在未闭合的双引号。");
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    function normalizeHeader(header) {
+      const key = String(header || "").trim().replace(/^\uFEFF/, "").toLowerCase();
+      const aliases = {
+        "学号": "studentNo", "studentno": "studentNo", "student_no": "studentNo",
+        "姓名": "name", "name": "name",
+        "专业": "major", "major": "major",
+        "班级": "className", "classname": "className", "class": "className"
+      };
+      return aliases[key] || key;
+    }
+
+    function validateRosterRows(rows, headers) {
+      const errors = [];
+      const warnings = [];
+      const withinFile = new Set();
+      const existing = new Set(roster.map((student) => student.studentNo));
+      const validated = [];
+      const required = ["studentNo", "name"];
+
+      required.forEach((field) => {
+        if (!headers.includes(field)) {
+          errors.push({ row: 1, field, message: `表头缺少必填字段：${field}` });
+        }
+      });
+      if (!headers.includes("major")) {
+        warnings.push({ row: 1, field: "专业", message: "表头缺少专业列；有效记录将以“未填写”保存" });
+      }
+
+      rows.forEach((cells, index) => {
+        const line = index + 2;
+        const record = {};
+        headers.forEach((header, column) => {
+          record[header] = String(cells[column] || "").trim();
+        });
+
+        let valid = true;
+        if (!record.studentNo) {
+          errors.push({ row: line, field: "学号", message: "未填写" });
+          valid = false;
+        } else if (!/^\d{8,12}$/.test(record.studentNo)) {
+          errors.push({ row: line, field: "学号", message: "学号必须为8-12位数字" });
+          valid = false;
+        }
+
+        if (!record.name) {
+          errors.push({ row: line, field: "姓名", message: "未填写" });
+          valid = false;
+        }
+        if (!record.major) {
+          warnings.push({ row: line, field: "专业", message: "未填写，已自动填入“未填写”并保留该行" });
+          record.major = "未填写";
+        }
+
+        if (record.studentNo && withinFile.has(record.studentNo)) {
+          errors.push({ row: line, field: "学号", message: "重复学号，已跳过" });
+          valid = false;
+        } else if (record.studentNo) {
+          withinFile.add(record.studentNo);
+        }
+        if (record.studentNo && existing.has(record.studentNo)) {
+          errors.push({ row: line, field: "学号", message: "该学号已在本地名单中，已跳过" });
+          valid = false;
+        }
+        if (valid) validated.push({
+          studentNo: record.studentNo,
+          name: record.name,
+          major: record.major || "未填写",
+          className: record.className || "未填写"
+        });
+      });
+
+      return { validated, errors, warnings };
+    }
+
+    function renderRosterErrors(errors) {
+      const container = $("#rosterErrors");
+      container.replaceChildren();
+      errors.forEach((error) => {
+        const item = document.createElement("div");
+        item.className = "error-item";
+        const label = document.createElement("strong");
+        label.textContent = `第${error.row}行 · ${error.field}：`;
+        item.append(label, document.createTextNode(error.message));
+        container.appendChild(item);
+      });
+    }
+
+    function renderRosterWarnings(warnings) {
+      const container = $("#rosterWarnings");
+      container.replaceChildren();
+      warnings.forEach((warning) => {
+        const item = document.createElement("div");
+        item.className = "warning-item";
+        const label = document.createElement("strong");
+        label.textContent = `第${warning.row}行 · ${warning.field}：`;
+        item.append(label, document.createTextNode(warning.message));
+        container.appendChild(item);
+      });
+    }
+
+    async function readRosterInput() {
+      const file = $("#rosterFile").files[0];
+      if (file) {
+        if (file.size > 2 * 1024 * 1024) throw new Error("演示版CSV文件不能超过2MB。");
+        return file.text();
+      }
+      return $("#rosterPaste").value;
+    }
+
+    $("#validateRoster").addEventListener("click", async () => {
+      try {
+        const text = await readRosterInput();
+        if (!text.trim()) throw new Error("请先选择CSV文件或粘贴CSV内容。");
+        const rows = parseCsv(text);
+        if (rows.length < 2) throw new Error("CSV至少需要一行表头和一行数据。");
+        const headers = rows[0].map(normalizeHeader);
+        const { validated, errors, warnings } = validateRosterRows(rows.slice(1), headers);
+        if (validated.length > 0) {
+          roster = [...roster, ...validated];
+          safeWrite(KEYS.roster, roster);
+          renderRoster();
+        }
+        renderRosterErrors(errors);
+        renderRosterWarnings(warnings);
+        const skipped = rows.length - 1 - validated.length;
+        const summary = `成功${validated.length}行/跳过${skipped}行`;
+        const warningSummary = warnings.length ? `另有${warnings.length}条非阻断提示。` : "";
+        showStatus("#rosterStatus", errors.length
+          ? `${summary}；请根据下方错误提示修正。${warningSummary}`
+          : `${summary}；校验通过。${warningSummary}`, errors.length ? "warn" : warnings.length ? "warn" : "good");
+      } catch (error) {
+        renderRosterErrors([]);
+        renderRosterWarnings([]);
+        showStatus("#rosterStatus", error.message || "名单处理失败。", "bad");
+      }
+    });
+
+    $("#rosterFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        $("#rosterPaste").value = await file.text();
+      } catch {
+        showStatus("#rosterStatus", "无法读取文件，请改用UTF-8 CSV或粘贴内容。", "bad");
+      }
+    });
+    $("#clearRosterInput").addEventListener("click", () => {
+      $("#rosterPaste").value = "";
+      $("#rosterFile").value = "";
+      renderRosterErrors([]);
+      renderRosterWarnings([]);
+      showStatus("#rosterStatus", "输入已清空。");
+    });
+
+    function currentAttendanceKey() {
+      return $("#attendanceDate").value || new Date().toISOString().slice(0, 10);
+    }
+
+    function renderRoster() {
+      $("#rosterCount").textContent = `${roster.length}名学生`;
+      renderAttendance();
+      renderQuizStudentOptions();
+    }
+
+    function renderAttendance() {
+      const date = currentAttendanceKey();
+      const table = document.createElement("table");
+      table.innerHTML = "<thead><tr><th>学号</th><th>姓名</th><th>专业</th><th>考勤状态</th><th>修改原因</th></tr></thead>";
+      const tbody = document.createElement("tbody");
+
+      if (roster.length === 0) {
+        const row = document.createElement("tr");
+        row.innerHTML = '<td colspan="5" class="empty">请先导入名单</td>';
+        tbody.appendChild(row);
+      } else {
+        roster.forEach((student) => {
+          const current = attendance[date]?.[student.studentNo] || { status: "出勤", reason: "" };
+          const row = document.createElement("tr");
+          row.dataset.studentNo = student.studentNo;
+          const id = document.createElement("td");
+          id.textContent = student.studentNo;
+          const name = document.createElement("td");
+          name.textContent = student.name;
+          const major = document.createElement("td");
+          major.textContent = student.major || "未填写";
+          const statusCell = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "attendance-status";
+          STATUS_OPTIONS.forEach((status) => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            option.selected = status === current.status;
+            select.appendChild(option);
+          });
+          statusCell.appendChild(select);
+          const reasonCell = document.createElement("td");
+          const reason = document.createElement("input");
+          reason.className = "attendance-reason";
+          reason.placeholder = "状态变更原因（可选）";
+          reason.value = current.reason || "";
+          reasonCell.appendChild(reason);
+          row.append(id, name, major, statusCell, reasonCell);
+          tbody.appendChild(row);
+        });
+      }
+
+      table.appendChild(tbody);
+      $("#attendanceTable").replaceChildren(table);
+      $("#attendanceSaveBadge").textContent = attendance[date] ? "已保存到本地" : "未保存";
+      $("#attendanceSaveBadge").className = `pill ${attendance[date] ? "good" : ""}`;
+    }
+
+    function renderAudit() {
+      const table = document.createElement("table");
+      table.innerHTML = "<thead><tr><th>时间</th><th>操作人</th><th>学号</th><th>变更</th><th>原因</th></tr></thead>";
+      const tbody = document.createElement("tbody");
+      const visible = auditLogs.slice(-20).reverse();
+      if (visible.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无审计记录</td></tr>';
+      } else {
+        visible.forEach((entry) => {
+          const tr = document.createElement("tr");
+          [entry.time, entry.operator, entry.studentNo, `${entry.oldStatus} → ${entry.newStatus}`, entry.reason || "演示保存"].forEach((value) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      table.appendChild(tbody);
+      $("#auditTable").replaceChildren(table);
+    }
+
+    $("#saveAttendance").addEventListener("click", () => {
+      if (!currentSession || currentSession.expiresAt <= Date.now()) {
+        currentSession = null;
+        sessionStorage.removeItem(KEYS.session);
+        renderAuth();
+        showStatus("#attendanceStatus", "请先建立有效的本地教师演示会话。", "bad");
+        return;
+      }
+
+      const date = currentAttendanceKey();
+      const previous = attendance[date] || {};
+      const next = {};
+      const changed = [];
+      document.querySelectorAll("#attendanceTable tbody tr[data-student-no]").forEach((row) => {
+        const studentNo = row.dataset.studentNo;
+        const oldRecord = previous[studentNo] || { status: "出勤", reason: "" };
+        const newRecord = {
+          status: row.querySelector(".attendance-status").value,
+          reason: row.querySelector(".attendance-reason").value.trim(),
+          updatedAt: new Date().toISOString(),
+          operator: "本地演示教师"
+        };
+        next[studentNo] = newRecord;
+        if (oldRecord.status !== newRecord.status || oldRecord.reason !== newRecord.reason) {
+          changed.push({ studentNo, oldRecord, newRecord });
+        }
+      });
+
+      attendance[date] = next;
+      safeWrite(KEYS.attendance, attendance);
+      changed.forEach(({ studentNo, oldRecord, newRecord }) => {
+        auditLogs.push({
+          time: nowText(),
+          operator: "本地演示教师",
+          studentNo,
+          oldStatus: oldRecord.status,
+          newStatus: newRecord.status,
+          reason: newRecord.reason
+        });
+      });
+      safeWrite(KEYS.audit, auditLogs);
+      renderAttendance();
+      renderAudit();
+      showStatus("#attendanceStatus", `已保存${Object.keys(next).length}条考勤到本地浏览器，并记录${changed.length}条变更。刷新页面后可重新读取。`, "good");
+    });
+
+    $("#reloadAttendance").addEventListener("click", () => {
+      attendance = safeRead(KEYS.attendance, {});
+      auditLogs = safeRead(KEYS.audit, []);
+      renderAttendance();
+      renderAudit();
+      showStatus("#attendanceStatus", "已从本地浏览器存储重新读取；不是云端同步。", "good");
+    });
+    $("#attendanceDate").addEventListener("change", renderAttendance);
+
+    function csvCell(value) {
+      return `"${String(value ?? "").replaceAll('"', '""')}"`;
+    }
+    function downloadText(filename, text, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob(["\uFEFF", text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function addDanmaku({ id, sender, content, time = nowText(), local = true }) {
+      if (receivedMessageIds.has(id)) return false;
+      receivedMessageIds.add(id);
+      const savedMessage = {
+        messageId: id,
+        sender,
+        content,
+        time,
+        source: local ? "local-demo" : "localhost-ws"
+      };
+      danmakuMessages.push(savedMessage);
+      safeWrite(KEYS.danmaku, danmakuMessages);
+      const feed = $("#danmakuFeed");
+      const empty = feed.querySelector(".empty");
+      if (empty) empty.remove();
+      const message = document.createElement("div");
+      message.className = "message";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const who = document.createElement("span");
+      who.textContent = `${sender}${local ? " · 本地" : ""}`;
+      const when = document.createElement("span");
+      when.textContent = time;
+      const body = document.createElement("div");
+      body.textContent = content;
+      meta.append(who, when);
+      message.append(meta, body);
+      feed.appendChild(message);
+      feed.scrollTop = feed.scrollHeight;
+      return true;
+    }
+
+    function setMockMode(message, kind = "warn") {
+      usingLocalMock = true;
+      $("#wsBadge").textContent = "本地模拟";
+      $("#wsBadge").className = "pill warn";
+      showStatus("#wsStatus", message, kind);
+    }
+
+    function isAllowedLocalWs(value) {
+      try {
+        const url = new URL(value);
+        return (url.protocol === "ws:" || url.protocol === "wss:") &&
+          ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+      } catch {
+        return false;
+      }
+    }
+
+    function scheduleReconnect() {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      const delay = Math.min(8000, 1000 * (2 ** reconnectAttempt));
+      reconnectAttempt += 1;
+      setMockMode(`本机WS断开；${Math.ceil(delay / 1000)}秒后重连。本地模拟仍可继续，不写入云端。`, "warn");
+      reconnectTimer = setTimeout(connectLocalWs, delay);
+    }
+
+    function connectLocalWs() {
+      const url = $("#wsUrl").value.trim();
+      if (!isAllowedLocalWs(url)) {
+        setMockMode("为防止误连生产环境，仅允许localhost/127.0.0.1/::1。", "bad");
+        return;
+      }
+      setMockMode("正在尝试连接本机WebSocket服务…");
+      try {
+        socket = new WebSocket(url);
+        socket.onopen = () => {
+          usingLocalMock = false;
+          reconnectAttempt = 0;
+          $("#wsBadge").textContent = "本机WS已连接";
+          $("#wsBadge").className = "pill good";
+          showStatus("#wsStatus", "已连接本机WebSocket。请确认服务为隔离演示服务。", "good");
+        };
+        socket.onmessage = (event) => {
+          try {
+            const frame = JSON.parse(event.data);
+            if (frame.type === "danmaku") {
+              addDanmaku({
+                id: frame.messageId,
+                sender: frame.sender?.displayName || "课堂成员",
+                content: frame.content,
+                time: frame.serverReceivedAt || nowText(),
+                local: false
+              });
+            }
+          } catch {
+            showStatus("#danmakuSendStatus", "收到无法解析的本机消息帧。", "bad");
+          }
+        };
+        socket.onerror = () => {
+          showStatus("#danmakuSendStatus", "本机WS连接失败；已降级到本地模拟。", "warn");
+        };
+        socket.onclose = () => scheduleReconnect();
+      } catch {
+        scheduleReconnect();
+      }
+    }
+
+    $("#connectWs").addEventListener("click", () => {
+      reconnectAttempt = 0;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      connectLocalWs();
+    });
+    $("#disconnectWs").addEventListener("click", () => {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      if (socket) {
+        socket.onclose = null;
+        socket.close();
+        socket = null;
+      }
+      setMockMode("已断开本机WS；本地模拟模式继续运行。");
+    });
+    $("#sendDanmaku").addEventListener("click", () => {
+      const input = $("#danmakuInput");
+      const content = input.value.trim();
+      if (!content) {
+        showStatus("#danmakuSendStatus", "弹幕不能为空。", "bad");
+        return;
+      }
+      if (content.length > 160) {
+        showStatus("#danmakuSendStatus", "弹幕不能超过160个字符。", "bad");
+        return;
+      }
+      const id = crypto.randomUUID();
+      if (!usingLocalMock && socket?.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({
+          type: "send_danmaku",
+          courseId: "classflow-local-demo",
+          messageId: id,
+          content,
+          sentAt: new Date().toISOString()
+        }));
+        // 服务端确认前显示待确认，不伪装成持久化成功。
+        addDanmaku({ id, sender: "我（待确认）", content, local: true });
+        showStatus("#danmakuSendStatus", `已发送本机WS消息帧，ID ${id.slice(0, 8)}；需以服务端ACK确认。`, "warn");
+      } else {
+        const added = addDanmaku({ id, sender: "我", content, local: true });
+        showStatus("#danmakuSendStatus", added
+          ? `本地模拟消息已显示，未写入服务器。ID ${id.slice(0, 8)}。`
+          : "检测到重复消息，已忽略。", added ? "good" : "warn");
+      }
+      input.value = "";
+    });
+    $("#danmakuInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") $("#sendDanmaku").click();
+    });
+
+    function renderQuizStudentOptions() {
+      const select = $("#quizStudentNo");
+      if (!select) return;
+      const previous = select.value;
+      select.replaceChildren();
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = roster.length ? "请选择学生学号" : "请先导入名单";
+      select.appendChild(placeholder);
+
+      roster.forEach((student) => {
+        const option = document.createElement("option");
+        option.value = student.studentNo;
+        option.textContent = `${student.studentNo} — ${student.name}`;
+        select.appendChild(option);
+      });
+
+      if (roster.some((student) => student.studentNo === previous)) {
+        select.value = previous;
+      }
+      syncQuizSubmissionState();
+    }
+
+    function syncQuizSubmissionState() {
+      const studentNo = $("#quizStudentNo")?.value;
+      const submitted = studentNo && answers.some(
+        (answer) => answer.questionId === QUIZ_ID && answer.studentNo === studentNo
+      );
+      $("#submitAnswer").disabled = !studentNo || Boolean(submitted);
+      if (submitted) {
+        showStatus("#answerStatus", "该学号已提交", "warn");
+      } else if (studentNo) {
+        showStatus("#answerStatus", "该学号尚未提交此题。");
+      } else {
+        showStatus("#answerStatus", "请先选择学生学号。");
+      }
+    }
+
+    $("#quizStudentNo").addEventListener("change", syncQuizSubmissionState);
+
+    function renderQuizStats() {
+      const root = $("#quizStats");
+      root.replaceChildren();
+      if (!currentSession || currentSession.expiresAt <= Date.now()) {
+        root.innerHTML = '<div class="empty">建立本地教师演示会话后查看统计。</div>';
+        return;
+      }
+      if (answers.length === 0) {
+        root.innerHTML = '<div class="empty">暂无作答，统计暂不可用。</div>';
+        return;
+      }
+
+      const counts = { A: 0, B: 0, C: 0 };
+      const questionAnswers = answers.filter((answer) => answer.questionId === QUIZ_ID);
+      questionAnswers.forEach((answer) => {
+        if (counts[answer.option] !== undefined) counts[answer.option] += 1;
+      });
+      const total = new Set(questionAnswers.map((answer) => answer.studentNo)).size;
+      const correct = new Set(
+        questionAnswers.filter((answer) => answer.option === "B").map((answer) => answer.studentNo)
+      ).size;
+      if (total === 0) {
+        root.innerHTML = '<div class="empty">暂无作答，统计暂不可用。</div>';
+        return;
+      }
+      const metrics = document.createElement("div");
+      metrics.className = "metrics";
+      [
+        ["作答人数", total],
+        ["正确人数", correct],
+        ["正确率", `${Math.round((correct / total) * 100)}%`]
+      ].forEach(([label, value]) => {
+        const metric = document.createElement("div");
+        metric.className = "metric";
+        const caption = document.createElement("span");
+        caption.className = "muted";
+        caption.textContent = label;
+        const number = document.createElement("strong");
+        number.textContent = value;
+        metric.append(caption, number);
+        metrics.appendChild(metric);
+      });
+      root.appendChild(metrics);
+      [["A", "A · FTP"], ["B", "B · HTTPS"], ["C", "C · Telnet"]].forEach(([option, label]) => {
+        const count = counts[option];
+        const percent = total ? Math.round((count / total) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `<span>${label}</span><div class="bar"><span style="width:${percent}%"></span></div><strong>${percent}%</strong>`;
+        root.appendChild(row);
+      });
+    }
+
+    $("#submitAnswer").addEventListener("click", () => {
+      const studentNo = $("#quizStudentNo").value;
+      if (!studentNo) {
+        showStatus("#answerStatus", "请先选择学生学号。", "warn");
+        return;
+      }
+      if (answers.some((answer) => answer.questionId === QUIZ_ID && answer.studentNo === studentNo)) {
+        showStatus("#answerStatus", "该学号已提交", "warn");
+        syncQuizSubmissionState();
+        return;
+      }
+      const selected = document.querySelector('input[name="quizAnswer"]:checked');
+      if (!selected) {
+        showStatus("#answerStatus", "请选择一个选项后提交。", "warn");
+        return;
+      }
+      const student = roster.find((item) => item.studentNo === studentNo);
+      answers.push({
+        questionId: QUIZ_ID,
+        studentNo,
+        studentName: student?.name || "",
+        option: selected.value,
+        submittedAt: new Date().toISOString()
+      });
+      safeWrite(KEYS.answers, answers);
+      showStatus("#answerStatus", "本地演示答案已提交；该学号不能重复提交。", "good");
+      syncQuizSubmissionState();
+      renderQuizStats();
+    });
+    $("#clearAnswers").addEventListener("click", () => {
+      answers = [];
+      safeWrite(KEYS.answers, answers);
+      document.querySelectorAll('input[name="quizAnswer"]').forEach((input) => { input.checked = false; });
+      showStatus("#answerStatus", "演示答题已清空，可重新选择学号测试。", "good");
+      syncQuizSubmissionState();
+      renderQuizStats();
+    });
+    $("#exportQuiz").addEventListener("click", () => {
+      const questionAnswers = answers.filter((answer) => answer.questionId === QUIZ_ID);
+      if (questionAnswers.length === 0) {
+        showStatus("#archiveStatus", "暂无答题数据，未生成统计CSV。", "warn");
+        return;
+      }
+      const counts = { A: 0, B: 0, C: 0 };
+      questionAnswers.forEach((answer) => {
+        if (counts[answer.option] !== undefined) counts[answer.option] += 1;
+      });
+      const total = new Set(questionAnswers.map((answer) => answer.studentNo)).size;
+      const lines = [
+        ["选项", "人数", "占比", "正确选项"].map(csvCell).join(","),
+        ...Object.entries(counts).map(([option, count]) =>
+          [option, count, `${total ? Math.round((count / total) * 100) : 0}%`, option === "B" ? "是" : "否"].map(csvCell).join(","))
+      ];
+      downloadText("classflow-demo-quiz-stats.csv", lines.join("\r\n"), "text/csv;charset=utf-8");
+      showStatus("#archiveStatus", "已下载本地答题统计CSV；未上传任何服务。", "good");
+    });
+
+    $("#exportAttendance").addEventListener("click", () => {
+      const date = currentAttendanceKey();
+      const records = attendance[date] || {};
+      const lines = [["日期", "学号", "姓名", "专业", "状态", "原因", "操作人"].map(csvCell).join(",")];
+      roster.forEach((student) => {
+        const record = records[student.studentNo] || { status: "出勤", reason: "", operator: "本地演示教师" };
+        lines.push([date, student.studentNo, student.name, student.major, record.status, record.reason, record.operator].map(csvCell).join(","));
+      });
+      downloadText(`classflow-demo-attendance-${date}.csv`, lines.join("\r\n"), "text/csv;charset=utf-8");
+      showStatus("#archiveStatus", "已下载本地考勤CSV；未上传任何服务。", "good");
+    });
+
+    function buildRepositoryArchive() {
+      const date = currentAttendanceKey();
+      const attendanceForDate = attendance[date] || {};
+      const base = `data/classroom/${date}`;
+      const files = {
+        [`${base}/roster.json`]: roster,
+        [`${base}/attendance.json`]: attendanceForDate,
+        [`${base}/audit.json`]: auditLogs,
+        [`${base}/danmaku.json`]: danmakuMessages,
+        [`${base}/answers.json`]: answers
+      };
+      return {
+        schemaVersion: "classflow-archive-v1",
+        generatedAt: new Date().toISOString(),
+        mode: "offline-local-preview",
+        productionNote: "演示只在本地生成预览/下载；生产环境由 github-backup-worker.js 经服务端授权后提交到仓库。",
+        files
+      };
+    }
+
+    $("#previewRepositoryArchive").addEventListener("click", () => {
+      const archive = buildRepositoryArchive();
+      const preview = $("#repositoryArchivePreview");
+      preview.textContent = JSON.stringify(archive, null, 2);
+      preview.hidden = false;
+      $("#downloadRepositoryArchive").disabled = false;
+      showStatus("#archiveStatus", "已生成本地仓库归档预览；未连接GitHub、未写入生产云。", "good");
+    });
+
+    $("#downloadRepositoryArchive").addEventListener("click", () => {
+      const archive = buildRepositoryArchive();
+      downloadText(
+        `classflow-repository-preview-${currentAttendanceKey()}.json`,
+        JSON.stringify(archive, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showStatus("#archiveStatus", "已下载仓库结构JSON；这是本地演示归档，不是实际仓库提交。", "good");
+    });
+
+    $("#exportBundle").addEventListener("click", () => {
+      const bundle = {
+        schemaVersion: "local-demo-1",
+        exportedAt: new Date().toISOString(),
+        mode: "offline-local-mock",
+        roster,
+        attendance,
+        auditLogs,
+        answers
+      };
+      downloadText("classflow-local-demo-archive.json", JSON.stringify(bundle, null, 2), "application/json;charset=utf-8");
+      $("#archiveBadge").textContent = "已下载";
+      $("#archiveBadge").className = "pill good";
+      showStatus("#archiveStatus", "本地演示归档已下载；没有调用GitHub备份worker。", "good");
+    });
+
+    $("#resetDemo").addEventListener("click", () => {
+      if (!confirm("确定清除此浏览器中的ClassFlow演示名单、考勤、审计和答题数据？此操作只影响本机演示数据。")) return;
+      Object.values(KEYS).forEach((key) => {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+      });
+      roster = [...INITIAL_ROSTER];
+      attendance = {};
+      auditLogs = [];
+      danmakuMessages = [];
+      answers = [];
+      currentSession = null;
+      oneTimeCode = null;
+      receivedMessageIds.clear();
+      $("#quizStudentNo").value = "";
+      renderAuth();
+      renderRoster();
+      renderAudit();
+      renderQuizStats();
+      $("#danmakuFeed").innerHTML = '<div class="empty">暂无弹幕，发送一条消息开始演示。</div>';
+      $("#attendanceStatus").textContent = "演示数据已重置。";
+      $("#archiveBadge").textContent = "本地";
+      $("#archiveBadge").className = "pill";
+      $("#repositoryArchivePreview").textContent = "";
+      $("#repositoryArchivePreview").hidden = true;
+      $("#downloadRepositoryArchive").disabled = true;
+      showStatus("#archiveStatus", "本地演示数据已清除。", "good");
+      showStatus("#wsStatus", "本地模拟模式：消息不会离开浏览器。", "warn");
+    });
+
+    function renderAuditInitial() {
+      $("#danmakuFeed").innerHTML = '<div class="empty">暂无弹幕，发送一条消息开始演示。</div>';
+      renderAudit();
+    }
+
+    $("#attendanceDate").value = new Date().toISOString().slice(0, 10);
+    loadSession();
+    renderRoster();
+    renderAuditInitial();
+    renderQuizStats();
+  </script>
 </body>
 </html>
